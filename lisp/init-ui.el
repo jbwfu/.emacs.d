@@ -67,6 +67,26 @@
   :custom-face
   (region ((t (:extend nil)))))
 
+;;; Parentheses
+(use-package paren
+  :ensure nil
+  :hook (after-init . show-paren-mode)
+  :config
+  (custom-set-faces
+   '(show-paren-match ((t (:inherit bold))))))
+
+;; Dim parenthesis for s-expressions
+;; Set face `parenthesis' by modus-themes
+(use-package paren-face
+  :ensure t
+  :hook (after-init . global-paren-face-mode))
+
+;; Hightlight parentheses dynamically surrounding point
+(use-package highlight-parentheses
+  :ensure t
+  :diminish
+  :hook (after-init . global-highlight-parentheses-mode))
+
 ;;; Font settings
 
 (defun sny/setup-fonts-and-faces ()
