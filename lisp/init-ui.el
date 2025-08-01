@@ -87,6 +87,11 @@
   :diminish
   :hook (after-init . global-highlight-parentheses-mode))
 
+;;; Add paddings
+(use-package spacious-padding
+  :ensure t
+  :hook after-init)
+
 ;;; Font settings
 
 (defun sny/setup-fonts-and-faces ()
