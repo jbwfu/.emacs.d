@@ -22,6 +22,51 @@
 ;; Prevent automatic frame resizing for better performance
 (setq frame-inhibit-implied-resize 'force)
 
+;;; Modus Themes
+(use-package modus-themes
+  :ensure t
+  :demand t
+  :config
+
+  ;; Mapping colors
+  (setq modus-themes-common-palette-overrides
+        `(
+          ;; Make the mode line borderless
+          (border-mode-line-active unspecified)
+          (border-mode-line-inactive unspecified)
+
+          ;; Set color faces for `display-line-numbers-mode'
+          (fg-line-number-active fg-dim)
+          (bg-line-number-active bg-hl-line)
+          (fg-line-number-inactive "#535353")
+          (bg-line-number-inactive unspecified)
+
+          ;; Make links the same color as `fg-main'
+          ;; This also affects `button' faces in Modus Themes
+          (fg-link unspecified)
+          (fg-link-visited unspecified)
+
+          ;; Prose colors
+          (prose-todo info)
+          (prose-done "#535353")
+
+          ;; Matching parenthesis
+          (fg-paren-match green)
+          (bg-paren-match unspecified)
+
+          ;; Make code blocks more minimal
+          (bg-prose-block-contents  unspecified)
+          (bg-prose-block-delimiter unspecified)
+          (fg-prose-block-delimiter fg-dim)
+
+          ;; Apply the presets
+          ,@modus-themes-preset-overrides-faint))
+
+  ;; Load the theme of your choice.
+  (modus-themes-load-theme 'modus-vivendi)
+  :custom-face
+  (region ((t (:extend nil)))))
+
 ;;; Font settings
 
 (defun sny/setup-fonts-and-faces ()
