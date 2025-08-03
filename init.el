@@ -11,6 +11,7 @@
 (push (expand-file-name "lisp" user-emacs-directory) load-path)
 
 (require 'init-package)
+(require 'init-base)
 (require 'init-git)
 (require 'init-ui)
 (require 'init-edit)
