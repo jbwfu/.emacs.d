@@ -72,6 +72,13 @@
         kill-whole-line t
         save-interprogram-paste-before-kill t))
 
+;; Smooth scrolling
+(use-package ultra-scroll
+  :hook after-init
+  :init
+  (setq scroll-conservatively 105
+        scroll-margin 0))
+
 (provide 'init-base)
 
 ;;; init-base.el ends here
