@@ -13,6 +13,7 @@
 (require 'init-package)
 (require 'init-git)
 (require 'init-ui)
+(require 'init-edit)
 
 (provide 'init)
 ;;; init.el ends here
