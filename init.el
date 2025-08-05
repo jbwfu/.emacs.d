@@ -15,6 +15,7 @@
 (require 'init-git)
 (require 'init-ui)
 (require 'init-edit)
+(require 'init-completion)
 
 (provide 'init)
 ;;; init.el ends here
