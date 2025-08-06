@@ -124,6 +124,128 @@
   (setq enable-recursive-minibuffers t)
   (setq read-minibuffer-restore-windows nil))
 
+;; Add extensions for the completion backend
+(use-package cape
+  :ensure t
+  :init
+
+  ;; Dict
+  (setq cape-dict-case-fold t
+        cape-dict-case-replace t)
+  (setq cape-dict-limit 40)
+
+  ;; Setup Capfs
+
+  (add-to-list 'completion-at-point-functions #'cape-file)
+  (add-to-list 'completion-at-point-functions #'cape-elisp-block)
+  (add-to-list 'completion-at-point-functions #'cape-keyword)
+  ;; (add-to-list 'completion-at-point-functions #'cape-dabbrev)
+
+  (advice-add 'pcomplete-completions-at-point :around #'cape-wrap-nonexclusive)
+
+  (defun sny/cape--disable-elisp-default-completion ()
+    "Disable the default completion backend for `emacs-lisp-mode'."
+    (setq-local completion-at-point-functions
+                (remq 'elisp-completion-at-point completion-at-point-functions)))
+  (add-hook 'emacs-lisp-mode-hook #'sny/cape--disable-elisp-default-completion)
+
+  ;; TODO: Remove duplicates from dabbrev
+  (defun sny/capf-elisp ()
+    (setq-local completion-at-point-functions
+                `(,(cape-capf-super
+                    (cape-capf-predicate
+                     #'cape-elisp-symbol
+                     (lambda (cand)
+                       (or (not (keywordp cand))
+                           (eq (char-after (car completion-in-region--data)) ?:))))
+                    #'cape-dabbrev)
+                  cape-file)))
+  (add-hook 'emacs-lisp-mode-hook #'sny/capf-elisp)
+
+  ;; (defun sthenno/capf-text ()
+  ;;   (setq-local completion-at-point-functions
+  ;;               `(,(cape-capf-super
+  ;;                   (cape-capf-prefix-length #'cape-dict 4)
+  ;;                   #'cape-dabbrev
+  ;;                   #'cape-keyword)
+  ;;                 cape-elisp-block
+  ;;                 cape-file)))
+  ;; (add-hook 'text-mode-hook #'sthenno/capf-text)
+
+  :config
+
+  ;; (defun sthenno/cape--elisp-symbol-annotation (sym)
+  ;;   "Return kind of SYM with customized annotations."
+  ;;   (setq sym (intern-soft sym))
+  ;;   (cond ((special-form-p sym)    " <s>")
+  ;;         ((macrop sym)            " <macro>")
+  ;;         ((commandp sym)          " <cmd>")
+  ;;         ((fboundp sym)           " <func>")
+  ;;         ((custom-variable-p sym) " <custom>")
+  ;;         ((boundp sym)            " <v>")
+  ;;         ((featurep sym)          " <feat>")
+  ;;         ((facep sym)             " <face>")
+  ;;         (t " <sym>")))
+  ;; (advice-add 'cape--elisp-symbol-annotation :override #'sthenno/cape--elisp-symbol-annotation)
+
+  ;; (setq cape--dabbrev-properties
+  ;;       (plist-put cape--dabbrev-properties
+  ;;                  :annotation-function (lambda (_) " <dab>")))
+
+  (global-set-key (kbd "C-c p") cape-prefix-map))
+
+;; The main completion frontend by Corfu
+(use-package corfu
+  :ensure t
+  :hook ((after-init . global-corfu-mode)
+         (corfu-mode . corfu-history-mode)
+         (prog-mode . corfu-popupinfo-mode))
+  :bind (:map corfu-map
+              ("<escape>" . corfu-quit)
+              ("<tab>"    . corfu-insert)
+              ("C-i" . corfu-insert-separator))
+  :config
+  (setq corfu-auto t
+        corfu-auto-delay 0.15
+        corfu-auto-prefix 2
+        corfu-count 8
+        corfu-scroll-margin 4
+        corfu-min-width 20
+        corfu-max-width 40
+        corfu-cycle t
+        corfu-preselect 'directory)
+
+  (setq corfu-popupinfo-delay '(0.5 . 0.25)
+        corfu-popupinfo-hide nil
+        corfu-popupinfo-max-width 80
+        corfu-popupinfo-min-width 20)
+
+  (with-eval-after-load 'savehist
+    (add-to-list 'savehist-additional-variables 'corfu-history))
+
+  ;; Performance optimization
+
+  ;; (with-eval-after-load 'orderless
+  ;;   (defun sthenno/completion-style-corfu ()
+  ;;     (interactive)
+  ;;     (setq-local completion-styles '(orderless-literal-only basic)
+  ;;                 completion-category-overrides nil
+  ;;                 completion-category-defaults nil))
+  ;;   (add-hook 'corfu-mode-hook #'sthenno/completion-style-corfu))
+
+  ;; Combined sorting
+  (defun sthenno/corfu-combined-sort (candidates)
+    "Sort CANDIDATES using both display-sort-function and corfu-sort-function."
+    (let ((candidates
+           (let ((display-sort-func (corfu--metadata-get 'display-sort-function)))
+             (if display-sort-func
+                 (funcall display-sort-func candidates)
+               candidates))))
+      (if corfu-sort-function
+          (funcall corfu-sort-function candidates)
+        candidates)))
+  (setq corfu-sort-override-function #'sthenno/corfu-combined-sort))
+
 (provide 'init-completion)
 
 ;;; init-completion.el ends here
