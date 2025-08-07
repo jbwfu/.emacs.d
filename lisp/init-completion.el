@@ -127,6 +127,7 @@
 ;; Add extensions for the completion backend
 (use-package cape
   :ensure t
+  :autoload (sny/parse-marginalia-annotate sny/cape--elisp-symbol-annotation)
   :init
 
   ;; Dict
@@ -174,23 +175,41 @@
 
   :config
 
-  ;; (defun sthenno/cape--elisp-symbol-annotation (sym)
-  ;;   "Return kind of SYM with customized annotations."
-  ;;   (setq sym (intern-soft sym))
-  ;;   (cond ((special-form-p sym)    " <s>")
-  ;;         ((macrop sym)            " <macro>")
-  ;;         ((commandp sym)          " <cmd>")
-  ;;         ((fboundp sym)           " <func>")
-  ;;         ((custom-variable-p sym) " <custom>")
-  ;;         ((boundp sym)            " <v>")
-  ;;         ((featurep sym)          " <feat>")
-  ;;         ((facep sym)             " <face>")
-  ;;         (t " <sym>")))
-  ;; (advice-add 'cape--elisp-symbol-annotation :override #'sthenno/cape--elisp-symbol-annotation)
+  (defun sny/parse-marginalia-annotate (sym)
+    "Return an alist of marginalia classifications for symbol SYM."
+    (when (require 'marginalia nil t)
+      (let* ((class-string (marginalia--symbol-class sym))
+             (help-echo (and (stringp class-string)
+                             (get-text-property 0 'help-echo class-string))))
+        (when help-echo
+          (let ((results '()))
+            (dolist (line (split-string help-echo "\n" t))
+              (when (and (> (length line) 2) (eq (aref line 1) ?\s))
+                (push (cons (substring line 0 1) (substring line 2))
+                      results)))
+            (nreverse results))))))
 
-  ;; (setq cape--dabbrev-properties
-  ;;       (plist-put cape--dabbrev-properties
-  ;;                  :annotation-function (lambda (_) " <dab>")))
+  (defun sny/cape--elisp-symbol-annotation (s)
+    "Return kind of S with marginalia."
+    (interactive "sSymbol to classify: ")
+    (let* ((sym (intern-soft s))
+           (class `(,(cond ((featurep sym) '("R" . "feature, loaded"))
+                           ((locate-library (symbol-name sym)) '("r" . "feature, loadable")))
+                    ,@(sny/parse-marginalia-annotate sym))))
+      (setq class (delq nil class))
+      (let ((final (propertize
+                    (format "%s" (mapconcat #'car class ""))
+                    'help-echo
+                    (mapconcat (pcase-lambda (`(,x . ,y)) (concat x " " y)) class "\n"))))
+        (if (string-empty-p final)
+            " <sym>"
+          (concat " " final)))))
+
+  (advice-add 'cape--elisp-symbol-annotation :override #'sny/cape--elisp-symbol-annotation)
+
+  (setq cape--dabbrev-properties
+        (plist-put cape--dabbrev-properties
+                   :annotation-function (lambda (_) " <dab>")))
 
   (global-set-key (kbd "C-c p") cape-prefix-map))
 
