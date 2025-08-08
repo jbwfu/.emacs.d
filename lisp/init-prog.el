@@ -50,6 +50,17 @@
   (setf (alist-get 'left-fringe eldoc-box-frame-parameters) 8
         (alist-get 'right-fringe eldoc-box-frame-parameters) 8))
 
+;; Cross-referencing commands
+(use-package xref
+  :bind ("M-/" . xref-find-references)
+  :init
+  (with-eval-after-load 'consult
+    (setq xref-show-xrefs-function #'consult-xref
+          xref-show-definitions-function #'consult-xref))
+
+  (when (executable-find "rg")
+    (setq xref-search-program 'ripgrep)))
+
 (provide 'init-prog)
 
 ;;; init-prog.el ends here

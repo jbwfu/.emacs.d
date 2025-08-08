@@ -52,10 +52,6 @@
   (setq register-preview-delay 0.5
         register-preview-function #'consult-register-format)
 
-  (with-eval-after-load 'xref
-    (setq xref-show-xrefs-function #'consult-xref
-          xref-show-definitions-function #'consult-xref))
-
   :config
   (setq completion-in-region-function #'consult-completion-in-region)
   (setq consult-async-min-input 3
