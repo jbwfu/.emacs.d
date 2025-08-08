@@ -29,6 +29,27 @@
   :bind (:map eglot-mode-map
               ("<f2>" . eglot-rename)))
 
+;; Show function arglist or variable docstring
+(use-package eldoc
+  :ensure nil
+  :diminish)
+
+(use-package eldoc-box
+  :ensure t
+  :custom
+  (eldoc-box-lighter nil)
+  (eldoc-box-only-multi-line t)
+  (eldoc-box-clear-with-C-g t)
+  :hook ((eglot-managed-mode . eldoc-box-hover-at-point-mode))
+  :config
+  ;; Prettify `eldoc-box' frame
+  (custom-set-faces
+   '(eldoc-box-border ((t (:inherit posframe-border :background unspecified))))
+   '(eldoc-box-body ((t (:inherit tooltip)))))
+
+  (setf (alist-get 'left-fringe eldoc-box-frame-parameters) 8
+        (alist-get 'right-fringe eldoc-box-frame-parameters) 8))
+
 (provide 'init-prog)
 
 ;;; init-prog.el ends here
