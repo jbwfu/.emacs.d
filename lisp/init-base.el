@@ -2,6 +2,31 @@
 ;;; Commentary:
 ;;; Code:
 
+;; system
+
+(defcustom sny/linux-super-key-name "<menu>"
+  "Specifies a key to act as the Super modifier in Emacs.
+
+This is mainly useful for graphical Emacs running under WSL
+(Windows Subsystem for Linux), where the native Windows/Super
+key is often not passed through to applications.
+
+A common solution is to map the physical \"Menu\" key for this
+purpose. To do so, set this variable to the string '<menu>'."
+  :type '(choice (const :tag "Disabled" nil)
+                 (string :tag "Key Name"))
+  :group 'Keyboard)
+
+(cond
+ ((eq system-type 'darwin)
+  (setq mac-option-modifier 'meta)
+  (setq mac-command-modifier 'super))
+ ((eq system-type 'windows-nt)
+  (setq w32-apps-modifier 'super))
+ ((eq system-type 'gnu/linux)
+  (let ((super-key (kbd sny/linux-super-key-name)))
+    (global-set-key super-key nil)
+    (define-key key-translation-map super-key 'event-apply-super-modifier))))
 
 ;; Save place
 (use-package saveplace
