@@ -18,6 +18,7 @@
 (require 'init-ui)
 (require 'init-edit)
 (require 'init-completion)
+(require 'init-prog)
 
 ;; Load final user settings and overrides
 (load (locate-user-emacs-file "custom-post.el") :no-error :no-message)
