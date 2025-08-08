@@ -20,6 +20,8 @@
 (require 'init-completion)
 (require 'init-prog)
 
+(require 'init-containerd)
+
 ;; Load final user settings and overrides
 (load (locate-user-emacs-file "custom-post.el") :no-error :no-message)
 
