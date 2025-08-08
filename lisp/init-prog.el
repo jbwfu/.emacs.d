@@ -19,6 +19,16 @@
   (setopt treesit-auto-install t)
   (treesit-auto-add-to-auto-mode-alist 'all))
 
+;; Setup `eglot'
+(use-package eglot
+  :ensure t
+  :hook ((prog-mode . (lambda ()
+                        (unless (derived-mode-p
+                                 'emacs-lisp-mode 'lisp-mode)
+                          (eglot-ensure)))))
+  :bind (:map eglot-mode-map
+              ("<f2>" . eglot-rename)))
+
 (provide 'init-prog)
 
 ;;; init-prog.el ends here
