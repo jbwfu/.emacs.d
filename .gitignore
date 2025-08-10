@@ -21,3 +21,10 @@ dist/
 /custom.el
 /elpa/
 /transient/
+*.eld
+/custom-pre.el
+/custom-post.el
+/history
+/tramp
+/tree-sitter/
+/eshell/
