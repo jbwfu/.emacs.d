@@ -18,7 +18,9 @@
 (require 'init-ui)
 (require 'init-edit)
 (require 'init-completion)
+
 (require 'init-prog)
+(require 'init-go)
 
 (require 'init-containerd)
 
