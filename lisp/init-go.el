@@ -125,6 +125,14 @@ With a prefix argument (C-u), force update all tools."
               ("C-c t c" . go-test-current-coverage)
               ("C-c t x" . go-run)))
 
+(use-package go-playground
+  :ensure t
+  :vc (:url "https://github.com/jbwfu/go-playground.git"
+            :branch "master")
+  :init
+  (setq go-playground-basedir "~/.cache/go-playground"))
+
+
 (provide 'init-go)
 
 ;;; init-go.el ends here
