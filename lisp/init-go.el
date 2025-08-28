@@ -2,6 +2,11 @@
 ;;; Commentary:
 ;;; Code:
 
+(use-package go-ts-mode
+  :ensure nil
+  :config
+  (setq-default go-ts-mode-indent-offset 4))
+
 (use-package go-mode
   :ensure t
   :autoload (go-ensure-tools-installed)
