@@ -19,6 +19,8 @@
 (require 'init-edit)
 (require 'init-completion)
 
+(require 'init-org)
+
 (require 'init-prog)
 (require 'init-go)
 
