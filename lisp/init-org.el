@@ -5,6 +5,10 @@
 (use-package org
   :ensure nil
   :defer t
+  :init
+  (use-package ob-go
+    :ensure t
+    :defer t)
   :config
   ;; Setup default directory
   (setq org-directory "~/org/")
@@ -34,10 +38,12 @@
   (setq org-return-follows-link t)
 
   ;; Org Babel
-  (org-babel-do-load-languages 'org-babel-load-languages
-                               '((emacs-lisp . t)
-                                 (shell . t)
-                                 (python . t)))
+  (let ((langs '((emacs-lisp . t)
+                 (shell . t)
+                 (python . t))))
+    (when (locate-library "ob-go")
+      (add-to-list 'langs '(go . t)))
+    (org-babel-do-load-languages 'org-babel-load-languages langs))
 
   (setq org-babel-python-command
         (expand-file-name ".venv/bin/python" org-directory))
