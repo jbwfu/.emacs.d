@@ -105,7 +105,7 @@
     (set-fontset-font t 'han (font-spec :family "Noto Serif CJK SC"))
     ;; (set-fontset-font t 'kana (font-spec :family "Noto Serif CJK JP"))
     (set-fontset-font t 'emoji (font-spec :family "Apple Color Emoji"))
-    (set-fontset-font t 'ucs   (font-spec :family "SF Pro") nil 'prepend))
+    (set-fontset-font t 'ucs   (font-spec :family "Symbols Nerd Font Mono") nil 'prepend))
   (remove-hook 'server-after-make-frame-hook #'sny/setup-fonts-and-faces))
 
 ;; Set up fonts and faces for all frames.
