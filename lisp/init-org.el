@@ -31,7 +31,35 @@
   (setq org-support-shift-select 'always) ; Everywhere except timestamps
 
   ;; Org Hyperlinks
-  (setq org-return-follows-link t))
+  (setq org-return-follows-link t)
+
+  ;; Org Babel
+  (org-babel-do-load-languages 'org-babel-load-languages
+                               '((emacs-lisp . t)
+                                 (shell . t)
+                                 (python . t)))
+
+  (setq org-babel-python-command
+        (expand-file-name ".venv/bin/python" org-directory))
+
+  ;; (setq org-confirm-babel-evaluate nil)
+
+  ;; Set `org-src-fontify-natively'
+  (setq org-src-fontify-natively t)
+  (add-to-list 'org-src-lang-modes (cons "dockerfile" 'dockerfile-ts))
+  (add-to-list 'org-src-lang-modes (cons "python" 'python-ts))
+
+  (setq org-src-preserve-indentation t
+        org-src-tab-acts-natively t
+        org-src-window-setup 'current-window
+        org-src-ask-before-returning-to-edit-buffer nil)
+
+  (setq org-edit-src-content-indentation 0
+        org-edit-src-persistent-message nil
+        org-edit-src-turn-on-auto-save t)
+
+  ;; Prefer lower-case drawers
+  (setq org-babel-results-keyword "results"))
 
 ;;; Modern Org mode theme
 (use-package org-modern
