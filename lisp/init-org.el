@@ -2,70 +2,65 @@
 ;;; Commentary:
 ;;; Code:
 
+
+;;; Org-mode
+
+;;;; ob-go for Golang
+(use-package ob-go
+  :ensure t
+  :defer t)
+
 (use-package org
   :ensure nil
   :defer t
   :init
-  (use-package ob-go
-    :ensure t
-    :defer t)
-  :config
-  ;; Setup default directory
   (setq org-directory "~/org/")
   (setq org-persist-directory (expand-file-name ".persist/" org-directory))
+  :config
+
+;;;; general settings
+  (setq org-special-ctrl-a/e t)
+  (setq org-support-shift-select 'always) ; Everywhere except timestamps
+  (setq org-hide-emphasis-markers t)
+  (setq org-return-follows-link t)
+  (setq org-insert-heading-respect-content t)            ; Use this with "C-<return>"
+  (setq org-treat-insert-todo-heading-as-state-change t) ; Use this with "C-S-<return>"
 
   ;; Org Mode buffer init behaviors
   (setq  org-hide-drawer-startup t
          org-startup-with-inline-images t)
 
+;;;; tags
   (setq org-auto-align-tags nil)
   (setq org-tags-column 0)
-  (setq org-hide-emphasis-markers t)
 
-  ;; Use this with "C-<return>"
-  (setq org-insert-heading-respect-content t)
-
-  ;; Use this with "C-S-<return>"
-  (setq org-treat-insert-todo-heading-as-state-change t)
-
-  ;; Better experiences jumping through headlines
-  (setq org-special-ctrl-a/e t)
-
-  ;; Using shift-<arrow-keys> to select text
-  (setq org-support-shift-select 'always) ; Everywhere except timestamps
-
-  ;; Org Hyperlinks
-  (setq org-return-follows-link t)
-
-  ;; Org Babel
-  (let ((langs '((emacs-lisp . t)
-                 (shell . t)
-                 (python . t))))
-    (when (locate-library "ob-go")
-      (add-to-list 'langs '(go . t)))
-    (org-babel-do-load-languages 'org-babel-load-languages langs))
-
-  (setq org-babel-python-command
-        (expand-file-name ".venv/bin/python" org-directory))
-
-  ;; (setq org-confirm-babel-evaluate nil)
-
-  ;; Set `org-src-fontify-natively'
+;;;; code blocks
+  (setq org-confirm-babel-evaluate nil)
   (setq org-src-fontify-natively t)
-  (add-to-list 'org-src-lang-modes (cons "dockerfile" 'dockerfile-ts))
-  (add-to-list 'org-src-lang-modes (cons "python" 'python-ts))
-
   (setq org-src-preserve-indentation t
         org-src-tab-acts-natively t
-        org-src-window-setup 'current-window
-        org-src-ask-before-returning-to-edit-buffer nil)
-
+        org-src-window-setup 'current-window)
   (setq org-edit-src-content-indentation 0
         org-edit-src-persistent-message nil
         org-edit-src-turn-on-auto-save t)
 
-  ;; Prefer lower-case drawers
-  (setq org-babel-results-keyword "results"))
+  ;; Add language identifiers for fontification.
+  (add-to-list 'org-src-lang-modes (cons "dockerfile" 'dockerfile-ts))
+  (add-to-list 'org-src-lang-modes (cons "python" 'python-ts))
+
+  ;; Load languages.
+  (org-babel-do-load-languages
+   'org-babel-load-languages
+   (seq-filter
+    (lambda (pair)
+      (locate-library (concat "ob-" (symbol-name (car pair)))))
+    '((emacs-lisp . t)
+      (python . t)
+      (shell . t)
+      (go . t))))
+
+  (setq org-babel-python-command
+        (expand-file-name ".venv/bin/python" org-directory)))
 
 ;;; Modern Org mode theme
 (use-package org-modern
@@ -94,6 +89,7 @@
                              ("results" . "\uE795") ; nf-dev-terminal,  (U+E795)
                              (t . t))))
 
+;;;; Denote
 (use-package denote
   :ensure t
   :hook ((dired-mode . denote-dired-mode)
