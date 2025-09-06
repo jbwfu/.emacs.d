@@ -94,4 +94,35 @@
                              ("results" . "\uE795") ; nf-dev-terminal,  (U+E795)
                              (t . t))))
 
+(use-package denote
+  :ensure t
+  :hook ((dired-mode . denote-dired-mode)
+         (org-mode . denote-rename-buffer-mode))
+  :config
+  (require 'org)
+  ;; (setq denote-directory (expand-file-name "notes/" org-directory))
+  (setq denote-directory
+        (list (expand-file-name "notes/" org-directory)
+              (expand-file-name "stages/" org-directory)))
+  (setq denote-file-type 'org)
+
+  ;; (setq denote-prompts '(subdirectory title keywords))
+
+  (setq denote-known-keywords '("stages" "silos"))
+  (setq denote-infer-keywords t)
+
+  (setq denote-org-store-link-to-heading 'context)
+
+  (setq denote-buffer-name-prefix "[D] ")
+  ;; (setq denote-rename-buffer-backlinks-indicator " ↔ ")
+  (setq denote-rename-buffer-format "%D%b"))
+
+(use-package denote-journal
+  :ensure t
+  :bind ("C-c d" . denote-journal-new-or-existing-entry)
+  :config
+  (setq denote-journal-directory (expand-file-name "stages/" org-directory)
+        denote-journal-keyword '("stages") ; Stages are journals
+        denote-journal-title-format "%d-%b-%Y"))
+
 (provide 'init-org)
