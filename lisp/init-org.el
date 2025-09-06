@@ -34,6 +34,16 @@
   (setq org-auto-align-tags nil)
   (setq org-tags-column 0)
 
+;;;; todo
+  (setq org-todo-keywords
+        '((sequence "TODO(t)" "|" "CANCELLED(c@)" "DONE(d!)")))
+
+;;;; log
+  (setq org-log-done 'time
+        org-log-into-drawer t
+        org-log-redeadline 'time
+        org-log-reschedule 'time)
+
 ;;;; code blocks
   (setq org-confirm-babel-evaluate nil)
   (setq org-src-fontify-natively t)
