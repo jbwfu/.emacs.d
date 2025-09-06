@@ -12,7 +12,7 @@
 
 (use-package org
   :ensure nil
-  :defer t
+  :bind ("C-c c" . org-capture)
   :init
   (setq org-directory "~/org/")
   (setq org-persist-directory (expand-file-name ".persist/" org-directory))
@@ -43,6 +43,82 @@
         org-log-into-drawer t
         org-log-redeadline 'time
         org-log-reschedule 'time)
+
+;;;; capture
+  (defun sny/org-capture-journal-navigate-to-headline (headline)
+    "Silently prepare capture target in today's journal under HEADLINE."
+    (let* ((file (denote-journal-path-to-new-or-existing-entry))
+           (buffer (org-capture-target-buffer file)))
+      (set-buffer buffer)
+      (widen)
+      (goto-char (point-min))
+      (if (re-search-forward (format org-complex-heading-regexp-format
+                                     (regexp-quote headline))
+                             nil t)
+          (progn
+            (org-end-of-subtree t t)
+            (unless (bolp) (insert "\n")))
+        (goto-char (point-max))
+        (unless (bolp) (insert "\n"))
+        (insert "* " headline "\n")
+        (forward-line -1))))
+
+  (defun sny/org-capture-journal-tasks-target ()
+    "Navigate to the 'Tasks' headline in today's journal for capture."
+    (sny/org-capture-journal-navigate-to-headline "Tasks"))
+
+  (defun sny/org-capture-journal-inspirations-target ()
+    "Navigate to the 'Inspirations' headline in today's journal for capture."
+    (sny/org-capture-journal-navigate-to-headline "Inspirations"))
+
+  (setq org-capture-templates
+        `(("u" "Unprocessed" entry
+           (file+headline "inbox.org" "Unprocessed")
+           ,(concat "* %^{Title}\n"
+                    ":PROPERTIES:\n"
+                    ":CAPTURED: %U\n"
+                    ":END:\n\n"
+                    "%a\n%i%?")
+           :empty-lines-before 1
+           :empty-lines-after 1)
+          ("w" "Wishlist" entry
+           (file+olp "inbox.org" "All tasks" "Wishlist")
+           ,(concat "* %^{Title} %^g\n"
+                    ":PROPERTIES:\n"
+                    ":CAPTURED: %U\n"
+                    ":END:\n\n"
+                    "%a\n%?")
+           :empty-lines-before 1
+           :empty-lines-after 1)
+          ("t" "Task to do" entry
+           (file+headline "inbox.org" "All tasks")
+           ,(concat "* TODO %^{Title} %^g\n"
+                    ":PROPERTIES:\n"
+                    ":CAPTURED: %U\n"
+                    ":END:\n\n"
+                    "%a\n%?")
+           :empty-lines-before 1
+           :empty-lines-after 1)
+          ;; Define a group for journal entries with prefix "j"
+          ("j" "Capture to Denote Journal")
+          ("jt" "Task" entry
+           (function sny/org-capture-journal-tasks-target)
+           ,(concat "* TODO %^{Title} %^g\n"
+                    ":PROPERTIES:\n"
+                    ":CAPTURED: %U\n"
+                    ":END:\n\n"
+                    "%i%a%?")
+           :empty-lines-before 1
+           :empty-lines-after 1)
+          ("ji" "Inspiration" entry
+           (function sny/org-capture-journal-inspirations-target)
+           ,(concat "* %^{Title} %^g\n"
+                    ":PROPERTIES:\n"
+                    ":CAPTURED: %U\n"
+                    ":END:\n\n"
+                    "%i%a%?")
+           :empty-lines-before 1
+           :empty-lines-after 1)))
 
 ;;;; code blocks
   (setq org-confirm-babel-evaluate nil)
