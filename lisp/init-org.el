@@ -106,6 +106,7 @@
            ,(concat "* TODO %^{Title} %^g\n"
                     ":PROPERTIES:\n"
                     ":CAPTURED: %U\n"
+                    ":CATEGORY: Journal\n"
                     ":END:\n\n"
                     "%i%a%?")
            :empty-lines-before 1
@@ -119,6 +120,15 @@
                     "%i%a%?")
            :empty-lines-before 1
            :empty-lines-after 1)))
+
+;;;; refile
+  (setq org-refile-targets
+        '(( "tasks.org" :maxlevel . 2)
+          (org-agenda-files :maxlevel . 2)))
+
+  (setq org-refile-use-outline-path t)
+  (setq org-outline-path-complete-in-steps nil)
+  (setq org-refile-allow-creating-parent-nodes 'confirm-after-completion)
 
 ;;;; code blocks
   (setq org-confirm-babel-evaluate nil)
@@ -147,6 +157,46 @@
 
   (setq org-babel-python-command
         (expand-file-name ".venv/bin/python" org-directory)))
+
+;;; Org Agenda
+(use-package org-agenda
+  :ensure nil
+  :bind (("C-c a" . org-agenda))
+  :config
+  (setq org-agenda-files
+        (list (expand-file-name "inbox.org" org-directory)
+              (expand-file-name "tasks.org" org-directory)
+              (expand-file-name "stages/" org-directory)))
+
+;;;; Basic agenda setup
+  (setq org-agenda-start-on-weekday 1)
+  (setq org-agenda-span 7)
+  (setq org-agenda-window-setup 'current-window)
+  (setq org-deadline-warning-days 7)
+  (setq org-agenda-dim-blocked-tasks t)
+
+;;;; Custom Agenda Commands
+  (setq org-agenda-custom-commands
+        '(("d" "Dashboard"
+           ((agenda "" ((org-agenda-span 1)
+                        (org-agenda-overriding-header "Today's Focus & Deadlines")))
+            (alltodo "" ((org-agenda-overriding-header "All Open Tasks (Undated)")
+                         (org-agenda-skip-function
+                          '(org-agenda-skip-entry-if 'scheduled 'deadline))))))
+          ("i" "Inbox Review"
+           ((alltodo ""
+                     ((org-agenda-overriding-header "Review and Process Inbox")
+                      (org-agenda-files (list (expand-file-name "inbox.org" org-directory)))))))))
+
+  (defun sny/org-agenda-close-unmodified-buffers ()
+    "Close unmodified Org buffers that were opened for the last agenda view."
+    (dolist (buf org-agenda-new-buffers)
+      (when (and (buffer-live-p buf)
+                 (not (buffer-modified-p buf)))
+        (kill-buffer buf)))
+    (setq org-agenda-new-buffers nil))
+  (advice-add 'org-agenda-quit :after #'sny/org-agenda-close-unmodified-buffers)
+  (advice-add 'org-agenda-Quit :after #'sny/org-agenda-close-unmodified-buffers))
 
 ;;; Modern Org mode theme
 (use-package org-modern
@@ -180,12 +230,13 @@
   :ensure t
   :hook ((dired-mode . denote-dired-mode)
          (org-mode . denote-rename-buffer-mode))
-  :config
-  (require 'org)
+  :init
   ;; (setq denote-directory (expand-file-name "notes/" org-directory))
   (setq denote-directory
         (list (expand-file-name "notes/" org-directory)
               (expand-file-name "stages/" org-directory)))
+  :config
+  (require 'org)
   (setq denote-file-type 'org)
 
   ;; (setq denote-prompts '(subdirectory title keywords))
@@ -202,9 +253,10 @@
 (use-package denote-journal
   :ensure t
   :bind ("C-c d" . denote-journal-new-or-existing-entry)
+  :init
+  (setq denote-journal-directory (expand-file-name "stages/" org-directory))
   :config
-  (setq denote-journal-directory (expand-file-name "stages/" org-directory)
-        denote-journal-keyword '("stages") ; Stages are journals
+  (setq denote-journal-keyword '("stages") ; Stages are journals
         denote-journal-title-format "%d-%b-%Y"))
 
 (provide 'init-org)
