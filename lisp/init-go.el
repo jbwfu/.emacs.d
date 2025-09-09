@@ -10,7 +10,6 @@
 (use-package go-mode
   :ensure t
   :autoload (go-ensure-tools-installed)
-  :hook ((go-mode go-ts-mode) . sny/go-add-before-save-hook)
   :bind (:map go-mode-map
               ("<f1>" . godoc))
   :config
@@ -85,16 +84,7 @@ With a prefix argument (C-u), force update all tools."
       (setenv "GOBIN" gobin)
       (add-to-list 'exec-path gobin t))
 
-    (go-ensure-tools-installed))
-
-  (defun sny/go-add-before-save-hook ()
-    "Add save hook for go."
-    (add-hook 'before-save-hook #'gofmt nil t)
-    (add-hook 'before-save-hook
-              #'(lambda ()
-                  (when (fboundp 'eglot-code-action-organize-imports)
-                    (call-interactively 'eglot-code-action-organize-imports)))
-              nil t)))
+    (go-ensure-tools-installed)))
 
 (use-package go-dlv :ensure t :defer t)
 
