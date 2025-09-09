@@ -48,7 +48,13 @@
    '(eldoc-box-body ((t (:inherit tooltip)))))
 
   (setf (alist-get 'left-fringe eldoc-box-frame-parameters) 8
-        (alist-get 'right-fringe eldoc-box-frame-parameters) 8))
+        (alist-get 'right-fringe eldoc-box-frame-parameters) 8)
+
+  (defun sny/eldoc-box-inhibit-if-region-active (orig-fn &rest args)
+    (let ((eldoc-box--inhibit-childframe (or eldoc-box--inhibit-childframe
+                                             (region-active-p))))
+      (apply orig-fn args)))
+  (advice-add 'eldoc-box--eldoc-message-function :around #'sny/eldoc-box-inhibit-if-region-active))
 
 ;; Cross-referencing commands
 (use-package xref
