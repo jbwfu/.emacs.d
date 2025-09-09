@@ -33,6 +33,12 @@
 ;; Fill columns
 (use-package display-fill-column-indicator
   :ensure nil
+  :config
+  (defun sny/fci-turn-on-advice (orig-fn &rest args)
+    (unless (or (string= (buffer-name) " *Agenda Commands*")
+                (eq major-mode 'org-agenda-mode))
+      (apply orig-fn args)))
+  (advice-add 'display-fill-column-indicator--turn-on :around #'sny/fci-turn-on-advice)
   :hook (after-init . global-display-fill-column-indicator-mode))
 
 ;; Edit multiple regions in the same way simultaneously
