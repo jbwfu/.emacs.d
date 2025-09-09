@@ -47,13 +47,11 @@
   :bind ("C-;" . iedit-mode))
 
 ;; Increase selected region by semantic units
-(use-package expand-region
+(use-package expreg
   :ensure t
-  :config (setq expand-region-smart-cursor t)
-  :bind (("S-SPC" . er/expand-region)
-         ;; An alternative binding, as "S-SPC" is often captured by system
-         ;; services like Input Method Editors (IMEs) on Linux.
-         ("C-=" . er/expand-region)))
+  :bind (("S-SPC" . expreg-expand)
+         ("C-=" . expreg-expand)
+         ("C--" . expreg-contract)))
 
 ;; Misc options
 (use-package emacs
