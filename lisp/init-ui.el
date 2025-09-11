@@ -113,6 +113,22 @@
     (sny/setup-fonts-and-faces)
   (add-hook 'server-after-make-frame-hook #'sny/setup-fonts-and-faces))
 
+;; Typographic ligatures
+(use-package ligature
+  :ensure t
+  :hook (after-init . global-ligature-mode)
+  :config (let* ((ligs '("<---" "<--"  "<<-" "<-" "->" "-->" "--->" "<->" "<-->" "<--->"
+                         "<---->" "<!--"
+                         "<==" "<===" "<=" "=>" "==>" "===>" ">=" "<=>" "<==>" "<===>"
+                         "<====>" "<!---"
+                         "::" ":::" "==" "!=" "===" "!=="
+                         ":=" ":-" ":+" "<*" "<*>" "*>" "<|" "<|>" "|>" "+:" "-:" "=:"
+                         "<******>" "++" "+++"))
+                 (ligs-dict (append '("__" "--") ligs))
+                 (ligs-text (append '("__")      ligs)))
+            (ligature-set-ligatures 'prog-mode ligs-dict)
+            (ligature-set-ligatures 'text-mode ligs-text)))
+
 (provide 'init-ui)
 
 ;;; init-ui.el ends here
