@@ -72,7 +72,7 @@
   "Format the current buffer based on its major-mode."
   (interactive)
   (cond
-   ((eglot-managed-p)
+   ((and (fboundp 'eglot-managed-p) (eglot-managed-p))
     (save-excursion
       (when (eglot-server-capable :codeActionProvider)
         (condition-case nil
