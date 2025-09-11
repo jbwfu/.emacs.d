@@ -1,0 +1,12 @@
+This is my personal, ever-evolving setup for GNU Emacs.
+
+-----
+
+*** Acknowledgements
+
+This configuration is fundamentally based on the excellent work of
+*[[https://github.com/neoheartbeats][@neoheartbeats]]* in his [[https://github.com/neoheartbeats/.emacs.d][.emacs.d repository]]. My
+heartfelt thanks for his generously shared code.
+
+This work also stands on the shoulders of the wider Emacs community, whose
+countless contributions make a personalized setup like this possible.
