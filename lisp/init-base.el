@@ -30,7 +30,8 @@ purpose. To do so, set this variable to the string '<menu>'."
 
 ;; Save place
 (use-package saveplace
-  :hook (after-init . save-place-mode))
+  :config
+  (save-place-mode 1))
 
 (use-package recentf
   :hook (after-init . recentf-mode)
@@ -46,8 +47,8 @@ purpose. To do so, set this variable to the string '<menu>'."
   :init
   (setq history-length 128)
   (setq history-delete-duplicates t)
-  :hook (after-init . savehist-mode)
   :config
+  (savehist-mode 1)
   (setq savehist-save-minibuffer-history t))
 
 (use-package emacs
