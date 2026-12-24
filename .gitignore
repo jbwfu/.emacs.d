@@ -28,3 +28,5 @@ dist/
 /tramp
 /tree-sitter/
 /eshell/
+/user-lisp/.user-lisp-autoloads.el
+/custom-local.el

@@ -1,10 +1,11 @@
-;;; init-git.el --- Version control systems -*- lexical-binding: t; -*-
+;;; init-vc.el --- Version control systems -*- lexical-binding: t; -*-
 ;;; Commentary:
 ;;; Code:
 
 (use-package magit
   :ensure t
   :defer t
+  :bind ("C-x g" . magit-status)
   :config
   (setq magit-diff-refine-hunk t)
 
@@ -15,9 +16,7 @@
 
   ;; TODO: Further restrict commit message style.
   (setq git-commit-style-convention-checks '(non-empty-second-line
-                                             overlong-summary-line))
-  :bind ("C-x g" . magit-status))
+                                             overlong-summary-line)))
 
-(provide 'init-git)
-
-;;; init-git.el ends here
+(provide 'init-vc)
+;;; init-vc.el ends here

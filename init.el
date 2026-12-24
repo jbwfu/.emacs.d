@@ -1,34 +1,39 @@
-;;; init.el --- Load the full configuration -*- lexical-binding: t; -*-
+;;; init.el --- Load configuration -*- lexical-binding: t; -*-
 ;;; Commentary:
 ;;; Code:
 
+(when (native-comp-available-p)
+  (setq native-comp-async-report-warnings-errors 'silent))
 
-;; Drop user customizations into a temporary file
 (setq custom-file (make-temp-file "emacs-custom-" nil ".el"))
 
-(push (expand-file-name "lisp" user-emacs-directory) load-path)
+;;;; Packages
 
-(require 'init-package)
+(setq package-archives
+      '(("gnu-devel" . "https://elpa.gnu.org/devel/")
+        ("gnu" . "https://elpa.gnu.org/packages/")
+        ("nongnu" . "https://elpa.nongnu.org/nongnu/")
+        ("melpa" . "https://melpa.org/packages/")))
 
-;; Load user-specific packages
-(load (locate-user-emacs-file "custom-pre.el") :no-error :no-message)
+(setq package-pinned-packages '((org . "gnu-devel")))
 
-(require 'init-base)
-(require 'init-git)
+(setq package-vc-register-as-project nil)
+(setq package-review-policy nil)
+
+(setq use-package-expand-minimally t
+      use-package-enable-imenu-support t)
+
+(setq mode-line-collapse-minor-modes t)
+
+(require 'init-essentials)
 (require 'init-ui)
-(require 'init-edit)
 (require 'init-completion)
-
+(require 'init-vc)
 (require 'init-org)
-
 (require 'init-prog)
-(require 'init-go)
+(require 'init-tramp)
 
-(require 'init-containerd)
-
-;; Load final user settings and overrides
-(load (locate-user-emacs-file "custom-post.el") :no-error :no-message)
+(load (locate-user-emacs-file "custom-local.el") :no-error :no-message)
 
 (provide 'init)
-
 ;;; init.el ends here
